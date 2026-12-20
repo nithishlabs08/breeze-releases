@@ -30,13 +30,13 @@ jobs:
           gh release download "$TAG" --repo "${{ github.repository }}" --dir dist
           ls -lh dist
 
+      - name: Install sshpass
+        run: sudo apt-get update && sudo apt-get install -y sshpass
+
       - name: Upload to SourceForge
         env:
-          SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+          SSHPASS: ${{ secrets.SF_PASSWORD }}
           SF_PATH: ${{ inputs.sf_path || 'breeze' }}
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$SF_SSH_KEY" > ~/.ssh/id_sf
-          chmod 600 ~/.ssh/id_sf
-          rsync -avP -e "ssh -i ~/.ssh/id_sf -o StrictHostKeyChecking=no" \
+          sshpass -e rsync -avP -e "ssh -o StrictHostKeyChecking=no -o PubkeyAuthentication=no" \
             dist/ "wandererdev@frs.sourceforge.net:/home/frs/project/wandererlabs/${SF_PATH}/"
